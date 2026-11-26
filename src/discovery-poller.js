@@ -4,6 +4,7 @@ import { gameDiscoveries, foundGame } from './discovery-outbox.js';
 import { fetchGamerPowerGiveaways, COLLECTOR_PATTERNS as gpPatterns, GP_TITLE_HINTS } from './gamerpower.js';
 import { fetchFGFPosts, COLLECTOR_TITLE_PATTERNS as fgfPatterns, cleanTitle } from './freegamefindings.js';
 import { loadAllWatcherProducts } from './discoveries.js';
+import { fetchFgfMirror } from './fgf-bluesky.js';
 
 const platformFor = (patterns, text) => Object.keys(patterns).find(key => patterns[key].test(text));
 const stillActive = end => {
@@ -13,7 +14,12 @@ const stillActive = end => {
 };
 
 async function collect() {
-  const [gp, fgf] = await Promise.allSettled([fetchGamerPowerGiveaways(), fetchFGFPosts()]);
+  const fgfFeed = fetchFGFPosts().catch(async () => {
+    const offers = await fetchFgfMirror();
+    console.info(`Discovery poll: Reddit unavailable; official FGF Bluesky mirror returned ${offers.length} games`);
+    return offers;
+  });
+  const [gp, fgf] = await Promise.allSettled([fetchGamerPowerGiveaways(), fgfFeed]);
   for (const p of loadAllWatcherProducts()) {
     if (stillActive(p.endDate)) await foundGame(p.collectorKey, p.title, p.url);
   }
@@ -30,7 +36,7 @@ async function collect() {
     await foundGame(platform === 'epic-games-mobile' ? 'mobile' : platform, cleanTitle(p.title),
       p.flairClass === 'ReadComments' ? p.postUrl : p.url);
   }
-  for (const [name, result] of [['GamerPower', gp], ['Reddit', fgf]]) {
+  for (const [name, result] of [['GamerPower', gp], ['FreeGameFindings', fgf]]) {
     if (result.status === 'rejected') console.warn(`Discovery poll: ${name}: ${result.reason?.message}`);
   }
 }

@@ -15,6 +15,10 @@ do not prevent messages from other sources.
 The existing claim workflow and alerts are unchanged. Set
 `DISCOVERY_NOTIFICATIONS=0` to disable the additional notifications.
 
+When Reddit's JSON feed is unavailable, notifications use the official
+FreeGameFindings Bluesky feed. These offers link to the Reddit discussion;
+the fallback does not feed the automatic claimers.
+
 <p align="center">
 <img alt="Feldorn's Free Games Claimer" src="assets/logo.png" width="280" />
 </p>
