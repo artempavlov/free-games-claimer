@@ -1,7 +1,7 @@
 name: free-games-claimer
 services:
   free-games-claimer:
-    image: free-games-claimer-discovery:2.12.37-3
+    image: free-games-claimer-discovery:2.12.37-4
     container_name: fgc
     ports:
       - "36120:7080"

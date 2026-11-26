@@ -454,7 +454,8 @@ export const notify = (html, opts = {}) => {
     // comma-separated lists are an apprise CLI idiom), and neither is a
     // valid URL character, so splitting on them is unambiguous. Trim
     // each piece so YAML-block indentation doesn't survive into argv.
-    let notifyUrls = String(cfg.notify || '').split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    const configuredUrls = String(cfg.notify || '').split(/[\n,]+/);
+    let notifyUrls = [...new Set([...configuredUrls, ...(opts.extraUrls || [])].map(s => s.trim()).filter(Boolean))];
     // Per-call priority. Apprise expresses priority as a per-notifier
     // URL query parameter (`?priority=high`), NOT a CLI flag — apprise
     // v1.10.0 has no `--priority` option at all (caught 2026-05-16 in

@@ -14,6 +14,8 @@ do not prevent messages from other sources.
 
 The existing claim workflow and alerts are unchanged. Set
 `DISCOVERY_NOTIFICATIONS=0` to disable the additional notifications.
+Set `DISCOVERY_NOTIFY_EXTRA` to additional Apprise URLs (one per line)
+to send discovery alerts to recipients who should not receive claim reports.
 
 When Reddit's JSON feed is unavailable, notifications use the official
 FreeGameFindings Bluesky feed. These offers link to the Reddit discussion;

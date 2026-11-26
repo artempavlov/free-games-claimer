@@ -53,7 +53,8 @@ export function startDiscoveryNotifications() {
         nextPoll = Date.now() + 15 * 60_000;
         await collect();
       }
-      await gameDiscoveries.flush(body => notify(body, { kind: 'action', retryNetwork: true }));
+      const extraUrls = (process.env.DISCOVERY_NOTIFY_EXTRA || '').split(/\n+/);
+      await gameDiscoveries.flush(body => notify(body, { kind: 'action', retryNetwork: true, extraUrls }));
     } catch (error) {
       console.warn(`Discovery dispatch: ${error.code || error.name}; will retry`);
     } finally {
