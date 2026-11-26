@@ -1,5 +1,20 @@
 # Feldorn's Free Games Claimer
 
+## Discovery notifications in this fork
+
+The panel sends **Новые бесплатные игры** to your existing Apprise targets.
+It polls GamerPower and FreeGameFindings every 15 minutes and also picks up
+watcher results and games reported by Epic, Steam, Prime Gaming and GOG.
+Messages do not depend on the claim result or the quality filters. The first
+poll includes currently listed offers; later messages only include newly
+seen offers. Notification delivery is retried on failure. Seen state lives
+under `data/discovery-outbox/` and survives container recreation. A repeat
+promotion can notify after 30 days without a sighting. Unavailable sources
+do not prevent messages from other sources.
+
+The existing claim workflow and alerts are unchanged. Set
+`DISCOVERY_NOTIFICATIONS=0` to disable the additional notifications.
+
 <p align="center">
 <img alt="Feldorn's Free Games Claimer" src="assets/logo.png" width="280" />
 </p>

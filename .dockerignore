@@ -14,3 +14,4 @@ megalinter-reports/
 **Dockerfile**
 .dockerignore
 
+.tmp/

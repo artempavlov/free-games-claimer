@@ -1,5 +1,6 @@
 import { launchContext, gotoWithRetry } from '#src/browser.js';
 import { checkQualityGate } from '#src/quality-lookup.js';
+import { foundGame } from '#src/discovery-outbox.js';
 import { existsSync, readFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { resolve, jsonDb, datetime, filenamify, prompt, confirm, notify, html_game_list, log, normalizeTitle, awaitUserCaptchaSolve, matchKey, stripGpTail, getDiscoveryUserMarkedKeys, delay, dataDir } from '#src/util.js';
@@ -320,6 +321,7 @@ try {
     const match_all = text.match(/Claim (.*) and don't miss the|Success! (.*) was added to/);
     const title = match_all[1] ? match_all[1] : match_all[2];
     const url = await banner.locator('a').first().getAttribute('href');
+    await foundGame('gog', title, new URL(url || '/', 'https://www.gog.com').href);
     // v2.12.0 (#148 @DoSpamu): opt-in cross-service quality gate. No-op
     // when disabled or 'gog' not in quality.appliesTo. GOG runs one
     // giveaway per pass; on skip we mark the DB row terminal so the
@@ -424,6 +426,7 @@ try {
       }
     }
     const free = Array.from(bySlug.values());
+    for (const p of free) await foundGame('gog', p.title, `https://www.gog.com/en/game/${p.slug}`);
     const now = Date.now();
     // Re-notify if a slug hasn't been seen in this long (covers a game
     // going free → ending → going free again months later). 30d is longer

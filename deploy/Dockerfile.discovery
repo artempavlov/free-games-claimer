@@ -1,0 +1,6 @@
+ARG BASE_IMAGE=ghcr.io/feldorn/free-games-claimer:2.12.37@sha256:b99e755518ec73de5269f120a5d969584e2efca1a195ac404ee1aeb00cc8d963
+FROM ${BASE_IMAGE}
+ARG VCS_REF
+LABEL org.opencontainers.image.source="https://github.com/artempavlov/free-games-claimer" \
+      org.opencontainers.image.revision="${VCS_REF}"
+COPY src/ /fgc/src/

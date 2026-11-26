@@ -12,6 +12,7 @@ import { SITES as SITE_REGISTRY, getLoginSitesById, getClaimScriptOrder, getLink
 import { fetchGamerPowerGiveaways, filterFor as filterGpFor, COLLECTOR_PATTERNS as GP_COLLECTOR_PATTERNS, GP_TITLE_HINTS } from '#src/gamerpower.js';
 import { fetchFGFPosts, filterFor as filterFgfFor, cleanTitle as fgfCleanTitle, COLLECTOR_TITLE_PATTERNS as FGF_COLLECTOR_PATTERNS } from '#src/freegamefindings.js';
 import { WATCHER_SOURCES, SOURCE_PRIORITY, loadAllWatcherProducts } from '#src/discoveries.js';
+import { startDiscoveryNotifications } from '#src/discovery-poller.js';
 import { pollGithubReplies, getWatchState as getGithubWatchState, markIssueRead as markGithubIssueRead } from '#src/github-watch.js';
 
 const PANEL_PORT = Number(process.env.PANEL_PORT) || 7080;
@@ -11274,6 +11275,7 @@ process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 server.listen(PANEL_PORT, async () => {
+  startDiscoveryNotifications();
   // Run-history DB load — issue #29. Failure here doesn't block boot;
   // the persistRunHistory helper checks for null and silently skips.
   try { runHistoryDb = await jsonDb('runs.json', { runs: [] }); }

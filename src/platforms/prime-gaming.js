@@ -5,6 +5,7 @@ import { cfg } from '#src/config.js';
 import { siteVersion } from '#src/sites.js';
 import { enqueueSteamKey } from '#src/pending-steam-keys.js';
 import { checkQualityGate, newQualityTally, recordQualityResult, formatQualityTally } from '#src/quality-lookup.js';
+import { foundGame } from '#src/discovery-outbox.js';
 
 const screenshot = (...a) => resolve(cfg.dir.screenshots, 'prime-gaming', ...a);
 
@@ -502,6 +503,7 @@ try {
     const slug = await (await card.locator('a')).getAttribute('href');
     const url = BASE_URL + slug.split('?')[0];
     // v2.12.0 (#148 @DoSpamu): quality gate for internal Prime games.
+    await foundGame('prime-gaming', title, url);
     {
       const qResult = await checkQualityGate('prime-gaming', title);
       recordQualityResult(qualityTally, qResult);
@@ -544,6 +546,7 @@ try {
     const slug = await card.locator('a[data-a-target="FGWPOffer"]').first().getAttribute('href');
     const url = BASE_URL + slug.split('?')[0];
     external_info.push({ title, url });
+    await foundGame('prime-gaming', title, url);
   }
   for (const { title, url } of external_info) {
     try {

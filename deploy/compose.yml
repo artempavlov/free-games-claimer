@@ -1,0 +1,15 @@
+name: free-games-claimer
+services:
+  free-games-claimer:
+    image: free-games-claimer-discovery:2.12.37-1
+    container_name: fgc
+    ports:
+      - "36120:7080"
+    volumes:
+      - ./data:/fgc/data
+    env_file:
+      - .env
+    dns:
+      - "100.100.100.100"
+    shm_size: "512m"
+    restart: unless-stopped

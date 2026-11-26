@@ -7,6 +7,7 @@ import { fetchGamerPowerGiveaways, filterFor as filterGpFor, resolveGamerPowerHr
 import { fetchFGFPosts, filterFor as filterFgfFor, cleanTitle as fgfClean } from '#src/freegamefindings.js';
 import { loadPendingKeys, dropKey, bumpKeyAttempt } from '#src/pending-steam-keys.js';
 import { checkQualityGate, newQualityTally, recordQualityResult, formatQualityTally } from '#src/quality-lookup.js';
+import { foundGame } from '#src/discovery-outbox.js';
 
 const screenshot = (...a) => resolve(cfg.dir.screenshots, 'steam', ...a);
 
@@ -659,6 +660,7 @@ try {
   const gamesToProcess = [];
   for (const game of freeGames) {
     const appId = game.appId;
+    await foundGame('steam', game.name || db.data[user][appId]?.title, game.url);
     const st = db.data[user][appId]?.status;
     if (st === 'claimed' || st === 'existed') {
       const knownTitle = db.data[user][appId]?.title || game.name;

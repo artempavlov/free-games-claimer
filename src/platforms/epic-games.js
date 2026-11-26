@@ -5,6 +5,7 @@ import { existsSync, writeFileSync } from 'fs';
 import { resolve, jsonDb, datetime, filenamify, prompt, confirm, notify, html_game_list, closeContextSafely, log, isNetworkErrorMessage } from '#src/util.js';
 import { launchContext, gotoWithRetry } from '#src/browser.js';
 import { checkQualityGate, newQualityTally, recordQualityResult, formatQualityTally } from '#src/quality-lookup.js';
+import { foundGame } from '#src/discovery-outbox.js';
 import { cfg } from '#src/config.js';
 import { siteVersion } from '#src/sites.js';
 import { getMobileGames } from '#src/epic-games-mobile.js';
@@ -193,7 +194,10 @@ try {
     const isFree = promos.some(o => o.discountSetting?.discountPercentage === 0);
     if (!isFree) continue;
     const slug = el.catalogNs?.mappings?.[0]?.pageSlug || el.urlSlug;
-    if (slug) offerIdMap[decodeURIComponent(slug).toLowerCase()] = el.id;
+    if (slug) {
+      offerIdMap[decodeURIComponent(slug).toLowerCase()] = el.id;
+      await foundGame('epic-games', el.title, `https://store.epicgames.com/en-US/p/${slug}`);
+    }
   }
   apiFreeSlugs = Object.keys(offerIdMap);
   if (Object.keys(offerIdMap).length) {
@@ -763,6 +767,7 @@ try {
       title = await page.locator('h1').first().innerText();
     }
     const game_id = page.url().split('/').pop();
+    await foundGame((/-(?:ios|android)(?:-|$)/i).test(game_id) ? 'mobile' : 'epic-games', title, url);
     const existedInDb = db.data[user][game_id];
     db.data[user][game_id] ||= { title, time: datetime(), url: page.url() }; // this will be set on the initial run only!
     if (bundle_includes) log.info(`${title} includes: ${bundle_includes.join(', ')}`);

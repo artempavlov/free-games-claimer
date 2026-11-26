@@ -380,7 +380,7 @@ export const notify = (html, opts = {}) => {
     if (cfg.debug) console.debug('notify: NOTIFY is not set!');
     return Promise.resolve();
   }
-  if (_appriseSilencedForRun) {
+  if (_appriseSilencedForRun && !opts.retryNetwork) {
     if (cfg.debug) console.debug('notify: suppressed — apprise circuit-breaker tripped this run');
     return Promise.resolve();
   }
@@ -520,7 +520,7 @@ export const notify = (html, opts = {}) => {
         // Circuit-breaker: only network-transport failures count toward
         // the trip. Per-target 401/403/429/etc. do NOT increment — those
         // are actionable per-run and should keep surfacing normally.
-        if (isAppriseNetworkTransient(combinedDiag) || isAppriseNetworkTransient(error.message)) {
+        if (!opts.retryNetwork && (isAppriseNetworkTransient(combinedDiag) || isAppriseNetworkTransient(error.message))) {
           _appriseNetFailStreak++;
           if (_appriseNetFailStreak >= APPRISE_NET_FAIL_THRESHOLD && !_appriseSilencedForRun) {
             _appriseSilencedForRun = true;
@@ -536,7 +536,7 @@ export const notify = (html, opts = {}) => {
       // when the network was otherwise fine.
       _appriseNetFailStreak = 0;
       journalAppend('ok', null);
-      resolve();
+      resolve(true);
     });
   }));
 };
