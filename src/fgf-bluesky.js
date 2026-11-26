@@ -1,4 +1,4 @@
-const endpoint = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=freegamefindings.bsky.social&limit=100&filter=posts_no_replies';
+const endpoint = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=freegamefindings.bsky.social&limit=25&filter=posts_no_replies';
 
 export function parseFgfMirror(feed, now = Date.now()) {
   const offers = [];
